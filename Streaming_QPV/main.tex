@@ -1,0 +1,93 @@
+\documentclass[aps,prx,reprint,superscriptaddress,longbibliography,nofootinbib,floatfix]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Streaming Quantum Position Verification: Entanglement Stock and Resource Rates}}
+\graphicspath{{figures/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{alem}{Lemma}[section]
+\newtheorem{athm}[alem]{Theorem}
+\newtheorem{appprop}[alem]{Proposition}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\tr}{Tr}
+\DeclareMathOperator{\SN}{SN}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\diag}{diag}
+\providecommand{\ket}[1]{\lvert #1\rangle}
+\providecommand{\bra}[1]{\langle #1\rvert}
+\providecommand{\braket}[2]{\langle #1\mid #2\rangle}
+\providecommand{\ketbra}[2]{\ket{#1}\!\bra{#2}}
+\providecommand{\norm}[1]{\lVert #1\rVert}
+\providecommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Esq}{E_{\rm sq}}
+\newcommand{\EF}{E_{\rm F}}
+\newcommand{\Splain}{\mathsf S}
+\newcommand{\Sfun}{\mathsf S^f}
+\newcommand{\Scommit}{\mathsf S^c}
+\newcommand{\Sboth}{\mathsf S^{cf}}
+\newcommand{\protocol}{\mathrm{QPV}^{f}_{\mathrm{BB84}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Wbar}{\bar\omega}
+\newcommand{\paperfigure}[2][]{\includegraphics[#1]{figures/#2.pdf}}
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+\title{Streaming Quantum Position Verification: Entanglement Stock and Resource Rates}
+% Replace these two fields with the author-approved byline before submission.
+\author{Zhi-Bo Chen}
+\affiliation{School of Information Science and Technology, Southwest Jiaotong University, Chengdu 610031, China}
+\input{sections/abstract}
+\maketitle
+\input{sections/intro}
+\input{sections/protocol}
+\input{sections/overview}
+\input{sections/stock}
+\input{sections/control}
+\input{sections/recycling}
+\input{sections/commitments}
+\input{sections/boundaries}
+\input{sections/laboratory}
+\input{sections/deployment}
+\input{sections/discussion}
+
+% Add author-approved acknowledgments, funding, and repository DOI before submission.
+\section*{Data and code availability}
+This work uses no experimental data. The timing, device assumptions, and acceptance thresholds used for the numerical examples are specified in Appendix~\ref{app:numerics}. The source package is accompanied by the calculation and circuit verification scripts.
+
+\appendix
+\input{appendices/a}
+\input{appendices/b}
+\input{appendices/c}
+\input{appendices/d}
+\input{appendices/e}
+\input{appendices/f}
+\input{appendices/g}
+\input{appendices/h}
+\input{appendices/i}
+\input{appendices/j}
+\input{appendices/k}
+\input{appendices/l}
+\input{appendices/m}
+\input{appendices/n}
+
+\bibliography{references}
+\end{document}
+
+
+
+
+
