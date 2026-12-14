@@ -1,0 +1,529 @@
+% Submission draft.  Final journal choice must be supplied.
+\documentclass[aps,pra,amsmath,amssymb,reprint,superscriptaddress,nofootinbib]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{bm,mathtools,braket,graphicx,booktabs,array,enumitem,tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\SN}{\operatorname{SN}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\Ftwo}{\mathbb F_2}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\one}{\mathbb I}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\ip}{\mathbin{\cdot}}
+\newcommand{\eps}{\varepsilon}
+
+\begin{document}
+\title{A Tight Entanglement Strong Converse for Parallel BB84 and the Exact Cost of Distributed Basis Choice}
+\author{Zhi-Bo Chen}
+\affiliation{School of Information Science and Technology, Southwest Jiaotong University, Chengdu 610031, China}
+\date{\today}
+
+\begin{abstract}
+We study parallel BB84 position verification against two colluding agents who share an arbitrary finite-dimensional state and may exchange one simultaneous round of quantum messages of unrestricted dimension. We measure the prior resource by the logarithm $q=\log_2 K$ of the input Schmidt number. If each agent must report at least an $\eta$ fraction of the $L$ positions and every reported bit must be correct, we prove an exponential strong converse below the rate $R_c(\eta)=(2\eta-1)_+$. A matching teleportation-and-routing strategy establishes tightness; in particular, perfect full reporting requires $q\ge L$ at every block length. A spectral joint-list bound also gives a resource-dependent strong converse with simultaneous loss and noise, including independent erasure masks on the two sides. Its zero-error and zero-entanglement boundary slices are tight, while the interior is an explicit lower bound. Under an average entanglement-of-formation budget $E_F\le rL$, the optimal asymptotic zero-error acceptance probability is $\min\{1,r/(2\eta-1)\}$ for $\eta>1/2$, showing why the strong converse requires a hard resource constraint. We then consider distributed basis strings $z=f(x,y)$. For row-uniform $f$, the zero-entanglement finite-block value equals that of standard parallel BB84. For pointwise-perfect attacks, a four-cell Rényi-2 bound yields rigidity at the standard critical budget and exact Bell-pair costs for several mixed-slot tasks. For parallel $n$-bit inner-product bases we prove $K^2>2^{nL}$ and give a matching-order construction; the single-slot Bell-pair cost is exactly $\lceil(n+1)/2\rceil$. We leave open whether explicit distributed-basis protocols admit a Schmidt-number strong converse at fixed positive error.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Position-based quantum cryptography uses a prover's claimed location as a credential. In a one-dimensional protocol, verifiers on opposite sides of the claimed position send challenges whose arrival times force a response from the prover before either verifier could communicate with the other. An honest prover measures a BB84 state in a basis specified by the classical challenge and returns the outcome. Two adversaries placed on either side of the claimed position can intercept the signals, perform local operations, and exchange one simultaneous round of messages; relativistic timing rules out a second round.
+
+Unlimited prior entanglement allows generic attacks on position-verification protocols, so a central security question is how much entanglement the adversaries need. The answer depends on the communication allowed between them and on the loss and error rules. Tight bounds are known in several classical-communication and single-qubit settings. In contrast, allowing unbounded-dimension quantum messages makes the parallel problem substantially different: a quantum message cannot simply be replaced by a classical transcript without accounting for teleportation entanglement. The tight entanglement lower bound for parallel BB84 in this quantum-communication model was explicitly raised as an open question by Allerstorfer \textit{et al.}~\cite{Allerstorfer2026}; related bounds and the nonlocal-computation viewpoint are discussed by May~\cite{May2026}.
+
+Here we resolve the zero-error rate question for parallel BB84 when the adversaries share an arbitrary finite-dimensional state and make one simultaneous exchange of quantum messages. Resource is measured at the input by the Schmidt number, which remains meaningful even when the exchanged messages have unrestricted dimension. If each side must correctly report at least $\eta L$ positions on every accepted branch, the critical logarithmic Schmidt-number rate is
+\begin{equation}
+ R_c(\eta)=(2\eta-1)_+ .
+ \label{eq:Rc}
+\end{equation}
+The converse is exponential below this rate by any fixed positive margin, and a matching strategy uses Bell pairs on the positions where the two reporting sets overlap. At full reporting, this gives the finite-block threshold $q\ge L$ for a perfect attack.
+
+We also establish a spectral bound for noisy acceptance with loss. It treats independent reporting masks and separate error tests on the two sides. The resulting lower bound on the secure resource rate has two exact slices: the zero-error loss threshold in Eq.~\eqref{eq:Rc}, and the zero-entanglement loss--error threshold already known from single-qubit analyses~\cite{EscolFarrasSpeelman2023,MayVerduynLunel2026}. The noisy interior is not claimed to be tight. A separate result identifies the exact asymptotic zero-error acceptance probability under a hard average entanglement-of-formation budget. Classical flags let an adversary concentrate a linear amount of entanglement on a small fraction of runs; consequently, average entanglement does not satisfy the same strong converse as Schmidt number.
+
+Finally, we ask how these statements change if the basis word is distributed between the agents, $z=f(x,y)$. If each row $f(x,\cdot)$ is uniform over all basis words, then at zero prior entanglement the finite-block value is exactly the standard BB84 value for any test that scores reports against the true label. For perfect two-sided reporting, a four-cell Rényi-2 inequality imposes a structural constraint on the basis table. It classifies when the standard budget $q=L$ can still suffice and gives exact Bell-pair costs for mixed slot families. For parallel inner-product bases, we obtain a strict half-slope Schmidt-number lower bound and a matching-order construction, with an exact integer answer for one slot. These distributed-basis results concern pointwise-perfect strategies; they do not imply a robust strong converse at positive error.
+
+\paragraph{Contributions and scope.}
+Our main technical contribution for standard BB84 is a resource-dependent joint-list overlap bound. It inserts the input Schmidt-number constraint into operator-norm amplification for monogamy games, without depending on the dimensions of the messages. We use the existing amplification and complementary Hamming-ball spectral estimates of Beigi and Tomamichel~\cite{BeigiTomamichel2026} as tools. The zero-resource BB84 game value and its error region are also prior results~\cite{TFKW2013,BeigiTomamichel2026}. For distributed bases, earlier function-rank and linear-order inner-product bounds are due to Asadi, Culf, and May and to Hasegawa and Mataraarachchi~\cite{AsadiCulfMay2025,HasegawaMataraarachchi2026}. Our claims are limited to the stronger resource dependence and exact finite-block statements proved below. In particular, whether parallel inner-product $f$-BB84 has an $\Omega(nL)$ Schmidt-number strong converse at fixed positive error remains open.
+
+\section{Protocol and resource model}\label{sec:model}
+
+\subsection{Standard parallel BB84}
+Let $L\ge1$. The verifiers sample independent uniform strings $b,z\in\{0,1\}^L$. The left agent receives
+\begin{equation}
+ \ket{b}_z:=H^{z_1}\ket{b_1}\otimes\cdots\otimes H^{z_L}\ket{b_L},
+\end{equation}
+and the right agent receives $z$. The agents begin with a bipartite state $\sigma_{A_0B_0}$ independent of $(b,z)$. Each may perform an arbitrary operation jointly across all positions and their local registers. They then send one quantum message simultaneously, with no restriction on message dimension. After receiving the other message, each agent produces a string in $\{0,1,\bot\}^L$, where $\bot$ denotes erasure. There is no further communication. We do not require the two reports to agree; they are scored separately against $b$.
+
+With a reporting threshold $\eta\in[0,1]$ and error fraction $e\in[0,1/2]$, each side must report at least $\lceil\eta L\rceil$ positions on an accepted branch and may err on at most an $e$ fraction of its reported positions. The erasure masks may differ. Unless stated otherwise, ``zero error'' means every reported bit on an accepted branch is correct. The strong-converse statements below also hold for strategies that are allowed to fail on some branches; acceptance is the event that both local tests pass.
+
+\subsection{Resource measures}
+For a pure state, Schmidt rank is the number of nonzero Schmidt coefficients. The Schmidt number of a mixed state is the smallest $K$ for which it has a pure-state decomposition with every component of Schmidt rank at most $K$. We write
+\begin{equation}
+ K=\SN(\sigma_{A_0B_0}),\qquad q=\log_2K.
+\end{equation}
+This is a hard bound on every pure component, and it is distinct from an expected entanglement measure. $E_F$ is entanglement of formation, and $E_{\rm sq}(A_0:B_0)=\tfrac12\inf_{\sigma_{A_0B_0E}}I(A_0:B_0\mid E)$ is squashed entanglement, with the infimum over extensions of the input state. $B_{\rm perf}$ denotes the minimum integer number of shared Bell pairs sufficient for a pointwise-perfect strategy. No bound on local ancillas or message dimensions is imposed.
+
+\begin{theorem}[Expected zero-error inventory]\label{thm:inventory}
+Let $S_A,S_B\in\{0,1,\bot\}^L$ be the two reports and let $Z$ be the basis string. For any strategy, its input state satisfies
+\begin{equation}
+ E_{\rm sq}(\sigma)\ge\sum_{j=1}^L\bigl[1-H(B_j\mid S_A,Z)-H(B_j\mid S_B,Z)\bigr]_+,
+ \label{eq:esq-inventory}
+\end{equation}
+where $B_j$ is the uniform data bit and the conditional entropies are evaluated in the actual strategy. Consequently, if every reported bit is correct and both expected report counts are at least $\eta L$, then $E_{\rm sq}(\sigma)\ge(2\eta-1)_+L$.
+\end{theorem}
+
+This expected-information statement is separate from the branchwise threshold in Theorem~\ref{thm:zero}. Its proof is a two-memory entropic uncertainty argument: before the simultaneous exchange, the adversaries' memories are disjoint, so their conditional entropies for complementary measurements on any subset of reference positions sum to at least the subset size. Data processing through the local operations and conditional-mutual-information duality bound the sum of the information in the two reports by the input squashed entanglement. Choosing positions with positive single-bit contribution and using entropy subadditivity gives Eq.~\eqref{eq:esq-inventory}. For correct reports, $H(B_j\mid S_i,Z)$ is at most the probability that side $i$ erases position $j$; summing the positive parts proves the stated corollary. A detailed derivation is given in Appendix~\ref{app:inventory}.
+
+\subsection{Distributed basis choice}
+In the $f$-BB84 variant, the two agents additionally receive independent classical inputs $X,Y$ and use $z=f(X,Y)$. The input distribution has full support when so stated. A function is row-uniform if for each positive-probability $x$, $f(x,Y)$ is uniform on $\{0,1\}^L$. Unless stated otherwise, inputs are independent of $(b,\sigma)$.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=7mm and 12mm, every node/.style={font=\small}]
+\node[draw,rounded corners,minimum width=27mm,minimum height=9mm] (v) {verifiers};
+ \node[draw,rounded corners,right=of v,minimum width=29mm,minimum height=12mm] (a) {left agent};
+ \node[draw,rounded corners,right=32mm of a,minimum width=29mm,minimum height=12mm] (b) {right agent};
+ \draw[->] (v) -- node[above] {$\ket{b}_z$} (a);
+ \draw[->] (v) to[bend right=25] node[below] {$z$} (b);
+ \draw[<->,thick] (a) -- node[above,align=center,text width=26mm] {one simultaneous\\quantum exchange} (b);
+ \draw[->] (a.south) -- ++(0,-9mm) node[below] {$\hat b_A$};
+ \draw[->] (b.south) -- ++(0,-9mm) node[below] {$\hat b_B$};
+\end{tikzpicture}
+\caption{The one-round attack model. The two reports are checked separately against the data string. The exchanged messages may have arbitrary finite dimension.}
+\label{fig:model}
+\end{figure*}
+
+\section{Tight zero-error strong converse}\label{sec:zero}
+
+We first state the central result. Its reporting requirement is branchwise, and the two agents may use different erasure masks.
+
+\begin{theorem}[Tight zero-error rate]\label{thm:zero}
+Fix $\eta\in[0,1]$ and a constant $\delta>0$. There are constants $C_\delta,c_\delta>0$, independent of the message dimensions and of $L$, such that every strategy with input Schmidt number $K$ satisfying
+\begin{equation}
+ \log_2K\le\bigl((2\eta-1)_+-\delta\bigr)L
+ \label{eq:zero-budget}
+\end{equation}
+has zero-error acceptance probability
+\begin{equation}
+ p_{\rm acc}\le C_\delta e^{-c_\delta L}.
+\end{equation}
+Conversely, for $a=\lceil\eta L\rceil$, there is a pointwise-perfect zero-error strategy using $(2a-L)_+$ Bell pairs. In particular, when $\eta=1$, a pointwise-perfect attack requires and suffices to use $L$ Bell pairs (equivalently, the minimum possible logarithmic Schmidt number is $L$).
+\end{theorem}
+
+The proof has three ingredients. Source replacement turns the challenge into a reference system measured in basis $z$. For each basis word, the agents' local decoders define a positive contraction on that reference. We bound the overlap between two such acceptance effects in terms of the Schmidt support on the right input, not the dimensions of the exchanged messages. Finally, near-antipodal basis words have small overlap, and the positive-operator amplification theorem of Ref.~\cite{BeigiTomamichel2026} converts this into an exponentially small norm for the average acceptance effect.
+
+\begin{lemma}[Resource-dependent joint-list overlap]\label{lem:joint-list}
+Let $P,P'$ be the joint acceptance projectors for two settings. Their report outcomes $s_L,s_R,s'_L,s'_R$ determine candidate lists $\cL_L(s_L),\cL_R(s_R),\cL'_L(s'_L),\cL'_R(s'_R)$. Suppose the input is pure of Schmidt rank at most $K$, and let $V$ be induced by the two right-hand isometries on their common input support. Write $\mathbf s=(s_L,s_R,s'_L,s'_R)$. Then
+\begin{align}
+ \bigl\|P(\one\otimes V)P'\bigr\|
+ &\le \|V\|_2\Biggl(\max_{\mathbf s}
+ \|\Pi_{\cL_L(s_L)}\Pi_{\cL'_R(s'_R)}\|\\[-1mm]
+ &\hspace{26mm}\times
+ \|\Pi_{\cL_R(s_R)}\Pi_{\cL'_L(s'_L)}\|\Biggr)^{1/2}.
+ \label{eq:joint-list}
+\end{align}
+Here $\Pi_{\cL}$ projects onto the span of the indicated BB84 reference vectors, and $\|V\|_2\le\sqrt K$. The same bound holds for different reporting masks on the two wings. The candidate lists may be restricted by error balls as well as by erasures.
+\end{lemma}
+
+Lemma~\ref{lem:joint-list} is the new resource-dependent step. The message systems can be arbitrarily large: the relevant Hilbert--Schmidt norm is that of the overlap on the input support, whose dimension is at most $K$. The proof uses two copies and swap operators on the registers shared by the two wirings. The detailed block decomposition is given in Appendix~\ref{app:overlap}. The complementary Hamming-ball spectral estimate and the near-antipodal operator amplification are taken from Ref.~\cite{BeigiTomamichel2026}; we do not reprove those general tools.
+
+\paragraph{Matching attack.}
+Choose two reporting sets of size $a=\lceil\eta L\rceil$ whose intersection has size $m=(2a-L)_+$. On each of the $m$ common positions, the left agent teleports the incoming BB84 qubit to the right agent using one Bell pair and sends the Pauli correction bits. The right agent measures in basis $z$ and returns the outcome and basis; after the exchange both can reconstruct the correct label. On positions assigned only to the left, it stores the challenge until it learns $z$. On positions assigned only to the right, it forwards the untouched challenge qubit so that the right agent can measure it after learning $z$. All other positions are erased. Thus both report $a$ positions without error. For fixed $\eta$, $m/L\to(2\eta-1)_+$, matching the converse rate. The full-reporting finite-block statement follows from the same bound and the $L$-pair teleportation attack.
+
+\section{Joint loss and noise bound}\label{sec:noisy}
+
+Set $e_* = \sin^2(\pi/8)$ and, for $u\ge0$, define
+\begin{equation}
+ R_{\rm spec}(u)=\sup_{\theta\ge0}\frac{2}{\ln2}\left[(1-2u)\theta-\frac12\operatorname{arcosh}(\cosh^2\theta)\right].
+ \label{eq:Rspec}
+\end{equation}
+For $\eta>1/2$, set $h=2\eta-1$ and
+\begin{equation}
+ R_{\rm low}(\eta,e)=h\,R_{\rm spec}\!\left(\frac{\eta e}{h}\right).
+ \label{eq:Rlow}
+\end{equation}
+
+\begin{theorem}[Loss--noise strong converse]\label{thm:noisy}
+Fix $1/2<\eta\le1$, $e\ge0$, and $\delta>0$. If $q/L\le R_{\rm low}(\eta,e)-\delta$, then there are constants $C,c>0$ for which $p_{\rm acc}\le Ce^{-cL}$. The statement holds with separate reported-position masks and separate per-wing error constraints. Here $R_{\rm spec}(u)>0$ exactly for $u<e_*$, and $R_{\rm spec}(0)=1$.
+\end{theorem}
+
+Theorem~\ref{thm:noisy} follows by applying Lemma~\ref{lem:joint-list} to exponentially tilted error-ball projectors. On the positions where two nearly antipodal bases differ and both agents report, the one-qubit overlap tensorizes. The complementary Hamming-ball estimate of Ref.~\cite{BeigiTomamichel2026} gives the variational expression in Eq.~\eqref{eq:Rspec}. Appendix~\ref{app:parameters} records the parameter reduction and the role of independent masks.
+
+Two boundary slices are tight. At $e=0$, Eq.~\eqref{eq:Rlow} gives $R_{\rm low}(\eta,0)=2\eta-1$, recovering Theorem~\ref{thm:zero}. At zero prior entanglement, the threshold is
+\begin{equation}
+ e_{\max}(\eta)=\left(2-\frac1\eta\right)e_* ,\qquad \eta>\frac12.
+ \label{eq:emax}
+\end{equation}
+This is the known single-slot loss--error boundary~\cite{EscolFarrasSpeelman2023,MayVerduynLunel2026}; the present statement supplies its parallel strong-converse form under arbitrary joint attacks and independent masks. For interior points, the converse rate need not be tight. A slot-splitting construction has rate $(h-\eta e/e_*)_+$, which is an upper bound on the true threshold and can exceed $R_{\rm low}$.
+
+\section{Average entanglement of formation}\label{sec:ef}
+
+Theorem~\ref{thm:zero} uses a hard Schmidt-number bound on every pure component. An average budget has a different operational meaning because it permits classical flags.
+
+\begin{theorem}[$E_F$-constrained zero-error value]\label{thm:ef}
+Fix $1/2<\eta\le1$ and $r\ge0$. Let $P_L^F(r,\eta)$ be the supremum of the zero-error acceptance probability over states with $E_F\le rL$. Then
+\begin{equation}
+ \lim_{L\to\infty}P_L^F(r,\eta)=\min\!\left\{1,\frac{r}{2\eta-1}\right\}.
+ \label{eq:ef-rate}
+\end{equation}
+\end{theorem}
+
+For the upper bound, fix $t<2\eta-1$ and truncate each pure state's Schmidt spectrum after $D=\lfloor2^{tL}\rfloor$ terms. The normalized head has Schmidt rank at most $D$ and is exponentially suppressed by Theorem~\ref{thm:zero}; the tail weight $w$ obeys $w\le E(\psi)/\log_2(D+1)$. For the acceptance effect $0\preceq M\preceq I$, the triangle inequality gives $\|\sqrt M\psi\|\le\sqrt{p_{\rm head}}+\sqrt w$. Averaging over an $E_F$ decomposition, then taking $L\to\infty$ and $t\uparrow2\eta-1$, yields the upper bound in Eq.~\eqref{eq:ef-rate}. For achievability, share a public classical flag that supplies enough Bell pairs to pass with probability tending to one on the favorable branch, and a separable state otherwise. Set the favorable-branch probability to $\min\{1,r/(2\eta-1)\}$ asymptotically. Full details, including finite-block rounding, are in Appendix~\ref{app:ef-proof}.
+
+\section{Row-uniform basis functions at zero entanglement}\label{sec:rowuniform}
+
+Let $p_f^T(q)$ denote the optimal probability of passing any fixed test $T$ that depends only on the true data string and the two reports; define $p_{\rm std}^T(q)$ similarly for standard BB84. The test may include loss or noise.
+
+\begin{proposition}[Finite-block comparison]\label{prop:rowuniform}
+If $f$ is row-uniform, then for every Schmidt-number budget $q\ge0$,
+\begin{equation}
+ p_f^T(q)\le p_{\rm std}^T(q),
+ \qquad\text{and}\qquad
+ p_f^T(0)=p_{\rm std}^T(0).
+\end{equation}
+\end{proposition}
+
+For the first inequality, a standard-protocol right agent that receives $z$ samples $Y$ from its conditional distribution given $f(x,Y)=z$, for the observed left input $x$, and runs the distributed-basis strategy. For the reverse inequality at $q=0$, it suffices by linearity to consider a product input state. The right agent can then prepare, in advance of the exchange, an independent copy of its standard early-operation output for every candidate word $w\in\{0,1\}^L$ and send all copies in its one message. Once both inputs are known, the agents use the copy indexed by $f(x,y)$. Row-uniformity gives the same average over $z$ as standard BB84. The full simulation is given in Appendix~\ref{app:rowproof}. The argument uses the zero-entanglement assumption precisely when it prepares these independent candidate outputs.
+
+\section{Perfect distributed basis choice}\label{sec:perfect-f}
+
+This section concerns full reporting and pointwise-perfect correctness: for every input pair in the support, both reports equal the true label with probability one. The statements do not imply security for a fixed positive error rate.
+
+\subsection{A four-cell Rényi-2 bound}
+Choose rows $x_0,x_1$ and columns $y_0,y_1$. Let $V_i$ be the set of coordinates that vary somewhere in row $x_i$ over the input support, and put $\ell_i=|V_i|$. Define
+\begin{equation}
+ d_i=d_H(f(x_i,y_0),f(x_i,y_1)),\qquad s_i=\ell_i-d_i.
+\end{equation}
+The four cells and any additional cells used to witness variability are assumed to be in the perfect support.
+
+\begin{theorem}[Four-cell bound]\label{thm:fourcell}
+For a pure input state with Schmidt probabilities $\lambda=(\lambda_k)$, pointwise-perfect decoding implies
+\begin{equation}
+ H_2(\lambda):=-\log_2\sum_k\lambda_k^2\ge
+ \frac{\ell_0+\ell_1+|s_0-s_1|}{2}.
+ \label{eq:four-cell}
+\end{equation}
+For a mixed input of Schmidt number at most $K$, the same right-hand side is at most $\log_2K$.
+\end{theorem}
+
+The proof uses source replacement and two copies of the protocol. The direct and crossed wirings have inner product $\sum_k\lambda_k^2$. Perfect decoding makes the reference marginals maximally mixed on every coordinate that varies within a row. Two commuting tests then check the shared fixed coordinates and the basis-switched coordinates on disjoint decoding registers. Cauchy--Schwarz bounds the direct--crossed overlap by $2^{-s_0-d_0-d_1/2}$ after taking the appropriate square; exchanging rows handles the other ordering. The complete wiring and independence argument appears in Appendix~\ref{app:fourproof}.
+
+\begin{corollary}[Rigidity at $q=L$]\label{cor:rigidity}
+Suppose $f$ is row-uniform on full support. Define
+\begin{equation}
+ \Delta(f)=\min_{g,\{\pi_x,t_x\}}
+ \Pr_{X,Y}\!\left[f(X,Y)\ne t_X\oplus\pi_Xg(Y)\right],
+\end{equation}
+where $g$ ranges over maps into $\{0,1\}^L$, $\pi_x$ over coordinate permutations, and $t_x\in\{0,1\}^L$. A pointwise-perfect attack with $K\le2^L$ exists if and only if $\Delta(f)=0$.
+\end{corollary}
+
+Indeed, row uniformity gives $\ell_0=\ell_1=L$. Theorem~\ref{thm:fourcell} forces every pairwise Hamming distance between columns to be the same in every row. Thus the map from one row to another is an isometry of the Hamming cube; every such isometry is a coordinate permutation followed by a bit flip. Conversely, if $\Delta(f)=0$, the basis is a left-controlled permutation and bit flip of a one-sided word, which can be handled with $L$ Bell pairs. The same inequality gives the quantitative distortion bound
+\begin{equation}
+ q_{\rm perf}\ge L+\frac12\max_{x_0,x_1,y_0,y_1}|d_0-d_1|.
+ \label{eq:distortion}
+\end{equation}
+
+\subsection{Exact mixed-slot Bell cost}
+Consider $L=a+b$ independent slots, with $a$ slots $f_j(x,y)=xy$ and $b$ slots each either a two-bit unsalted inner product or a one-bit right-salted choice $f_j(u,v,x)=u\oplus xv$. Then
+\begin{equation}
+ B_{\rm perf}=a+\left\lceil\frac{3b}{2}\right\rceil .
+ \label{eq:mixed-cost}
+\end{equation}
+For the lower bound, choose two rows and columns so that every slot is variable on both rows, the columns agree on the first row, and they differ in exactly the $b$ nontrivial slots on the second row. Equation~\eqref{eq:four-cell} gives $q\ge a+3b/2$, hence the integer Bell-pair lower bound. The matching synchronous protocol is a symplectic Pauli-tagging construction described in Appendix~\ref{app:pauli}.
+
+\subsection{Parallel inner-product bases}
+Let each of $L$ independent slots use $f_j(x_j,y_j)=x_j\ip y_j$ over $\Ftwo^n$, with full input support.
+
+\begin{theorem}[Inner-product perfect cost]\label{thm:ip}
+For pointwise-perfect two-sided reporting,
+\begin{equation}
+ K^2>2^{nL},\qquad q>\frac{nL}{2},\qquad
+ B_{\rm perf}\le\left\lceil\frac{(n+1)L}{2}\right\rceil .
+ \label{eq:ip-bounds}
+\end{equation}
+For a single slot the exact Bell-pair cost is $\lceil(n+1)/2\rceil$. With one independent right salt bit per slot, the corresponding statements are $K^2>2^{(n+1)L}$ and $B_{\rm perf}\le\lceil(n+2)L/2\rceil$; the single-slot cost is $\lceil(n+2)/2\rceil$. For a binary bilinear form $x^{\mathsf T}My$ of rank $r>0$, replace $n$ by $r$.
+\end{theorem}
+
+The strict lower bound uses a weighted Hilbert--Schmidt reduction on the $K^2$-dimensional operator space of the shared input. Perfectness forces the wrong-basis signed operators to vanish. After removing the common fixed vector and the degenerate zero row, a Walsh orthogonality inequality gives the strict dimension bound $K^2>2^{nL}$. The right-salted version eliminates cross terms by ordering salt values and projecting away earlier images. Appendix~\ref{app:hs} gives the operator reduction and the strict-dimension step. The upper bound packs the Pauli tags for all slots into a $2q$-dimensional symplectic vector space and is detailed in Appendix~\ref{app:pauli}.
+
+For fixed $n$ and general $L$, Eq.~\eqref{eq:ip-bounds} is a lower bound and a construction, not an exact parallel cost. The gap for the unsalted task is at most about $L/2$. Prior work establishes linear-order lower bounds for perfect inner-product $f$-BB84~\cite{HasegawaMataraarachchi2026}; our statements sharpen the constant and determine the exact single-slot Bell-pair number. Whether arbitrary unbounded-message attacks require $\Omega(nL)$ Schmidt number at any fixed positive error remains open. The exact-zero arguments above use orthogonality of wrong candidates, which is lost under noisy acceptance.
+
+\section{Discussion}\label{sec:discussion}
+The resource picture depends on both the scoring rule and the basis-generation model. Standard parallel BB84 has a tight zero-error strong-converse rate under one simultaneous quantum exchange, even when messages have unrestricted dimension and reporting masks differ. Noise and loss admit a single spectral lower bound with two tight endpoint slices, while the noisy interior remains between the converse and a slot-splitting construction. An average $E_F$ budget permits a flag strategy and therefore has a continuous acceptance curve rather than a hard-resource strong converse.
+
+For distributed basis choice, row-uniformity makes the zero-entanglement finite-block value identical to the standard game. Perfect strategies can nevertheless require more entanglement: the four-cell inequality detects row-dependent distance distortion, and the inner-product family has a strict half-slope lower bound with an exact single-slot Bell cost. These perfect-strategy statements leave open the robust regime. In particular, a fixed positive error allowance may change the operator orthogonality that supports the exact-zero proofs. Establishing or refuting an $\Omega(nL)$ Schmidt-number strong converse for explicit parallel inner-product bases is the main open problem suggested by this work.
+
+\begin{acknowledgments}
+To be completed.
+\end{acknowledgments}
+
+\appendix
+\section{Expected information bound}\label{app:inventory}
+We provide the entropy argument for Theorem~\ref{thm:inventory}. Let $E$ be an arbitrary purifying extension of the shared state, and let $X_J$ denote the data substring on a set $J\subseteq[L]$. The uncertainty relation with quantum memory for the two mutually unbiased product bases on $T_J$ states that for disjoint memories $D,D'$, conditioned on a basis choice $Z_J$,
+\begin{equation}
+ H(X_{Z_J}\mid D)+H(X_{\overline Z_J}\mid D')\ge |J|.
+ \label{eq:two-memory}
+\end{equation}
+For completeness, purify the joint state on $T_JDD'$ and express the first conditional entropy as the relative entropy between the postmeasurement state and its dephased version. Dephasing the second term in the complementary basis replaces the $T_J$ marginal by $2^{-|J|}\one_{T_J}$; monotonicity of relative entropy under partial trace gives Eq.~\eqref{eq:two-memory}. Mixed states follow by data processing after retaining the purifying register.
+
+Apply Eq.~\eqref{eq:two-memory} before the right operation, with the left local memory and $E$ on one side and the right input plus the sent left message on the other. The latter can locally generate its actual report, so data processing and the chain rule yield, for $b_J=|J|-H(X_J\mid S_A,Z)-H(X_J\mid S_B,Z)$,
+\begin{equation}
+ b_J\le I(A_0:C\mid EY).
+ \label{eq:inv-left}
+\end{equation}
+Here $C$ is the message sent from the right to the left, and $Y=Z$ is conditioned upon. Applying the same uncertainty relation after the left operation, with the exchanged roles of the two sides, gives
+\begin{equation}
+ b_J\le I(A_0:R\mid E'Y),
+ \label{eq:inv-right}
+\end{equation}
+where $R$ is the right retained system and $E'$ purifies the input on the other side. On the pure state after the right isometry, conditional-mutual-information duality identifies the latter term with $I(A_0:R\mid CEY)$. Summing Eqs.~\eqref{eq:inv-left} and~\eqref{eq:inv-right}, the chain rule and invariance under local isometries give
+\begin{equation}
+ 2b_J\le I(A_0:CR\mid EY)=I(A_0:B_0\mid E).
+\end{equation}
+Taking the infimum over extensions $E$ gives $2b_J\le2E_{\rm sq}(\sigma)$, or the subset form of the inventory bound. To obtain the coordinatewise version, select the coordinates with positive $1-H(B_j\mid S_A,Z)-H(B_j\mid S_B,Z)$ and use conditional-entropy subadditivity on that subset. This yields Eq.~\eqref{eq:esq-inventory}.
+
+\section{Proof of the joint-list overlap lemma}\label{app:overlap}
+Let the reference dimension be $N$, and let $U_{uv}=\langle u|v'\rangle$ be the unitary overlap matrix of the two bases. For each first-setting report, let $P^{(L)}_{s_L}$ and $P^{(R)}_{s_R}$ be the report PVMs and define
+\begin{equation}
+ A_u=\sum_{s_L:u\in\cL_L(s_L)}P^{(L)}_{s_L},\qquad
+ B_u=\sum_{s_R:u\in\cL_R(s_R)}P^{(R)}_{s_R}.
+\end{equation}
+The joint projector is $P=\sum_u|u\rangle\langle u|\otimes A_u\otimes B_u$. Define $A'_v,B'_v,P'$ similarly in the second basis. For unit vectors in the ranges, write $|\alpha\rangle=\sum_u|u\rangle|\alpha_u\rangle$ and $|\beta\rangle=\sum_v|v'\rangle|\beta_v\rangle$. Set
+\begin{equation}
+ Z=\sum_{u,v}U_{uv}\,\Tr_{AF}|\beta_v\rangle\langle\alpha_u|.
+\end{equation}
+Then $\langle\alpha|(I_{TAF}\otimes V)|\beta\rangle=\Tr(VZ)$, so its modulus is bounded by $\|V\|_2\|Z\|_2$.
+
+On two copies, let $\mathsf S_A,\mathsf S_F$ swap the respective $A$ and $F$ registers. Expanding gives
+\begin{equation}
+ \|Z\|_2^2=\sum_{u,v,u',v'}U_{uv}\overline{U_{u'v'}}
+ \langle\alpha_u\otimes\beta_{v'}|\mathsf S_A\mathsf S_F|\alpha_{u'}\otimes\beta_v\rangle.
+ \label{eq:swap-expansion}
+\end{equation}
+For each term insert the report projectors that act as identity on the vectors. The left report projectors commute with $\mathsf S_F$ and the right report projectors commute with $\mathsf S_A$. Decompose the resulting expression into the four PVM outcomes $(s_L,s'_L,s_R,s'_R)$. Within a fixed block, reorder the column labels $(u',v)$ as $(v,u')$. The scalar kernel is exactly the tensor product
+\begin{equation}
+ U_{\cL_R(s_R),\cL'_L(s'_L)}\otimes
+ \overline{U_{\cL_L(s_L),\cL'_R(s'_R)}}^{\,T}.
+\end{equation}
+The operator norm of this block is the product of the two submatrix norms. Each submatrix norm equals the corresponding reference-list projection overlap. Summing orthogonal blocks by Cauchy--Schwarz and using completeness of the report PVMs yields
+\begin{equation}
+ \|Z\|_2^2\le\max_{s_L,s'_L,s_R,s'_R}
+ \|\Pi_{\cL_R(s_R)}\Pi'_{\cL'_L(s'_L)}\|
+ \|\Pi_{\cL_L(s_L)}\Pi'_{\cL'_R(s'_R)}\|.
+\end{equation}
+This proves the lemma. When $V=J_yJ_{y'}^\dagger$, its nonzero singular values are one and its rank is at most the right input support dimension $K$, hence $\|V\|_2\le\sqrt K$. In the mutually unbiased case each projection overlap is at most $N^{-1/2}\sqrt{|\cL||\cL'|}$, giving the usual list-size form. Erasures and errors only change the lists; the argument does not require matching masks.
+
+\section{Parameter synthesis for the strong converses}\label{app:parameters}
+For a pure input component of Schmidt rank at most $K$, source replacement and the early-operation isometries give an acceptance effect $M_z$ on the left reference for each basis word $z$. For two settings at Hamming distance at least $L-D$, the joint-list estimate gives
+\begin{equation}
+ \|\sqrt{M_z}\sqrt{M_{z'}}\|
+ \le \min\!\left\{1,\sqrt K\,2^{-[(2\eta-1)L-D]/2}\right\}.
+ \label{eq:pair-overlap}
+\end{equation}
+Here each report mask has size at least $\eta L$; on the $L-D$ differing basis positions, the two masks overlap in at least $(2\eta-1)L-D$ positions. To amplify this pairwise estimate, let $X_i$ flip basis coordinate $i$ on the Boolean cube, let $H_{\rm cube}=\sum_i(I-X_i)/2$, and choose a polynomial $f$ with $f(0)=1$ and degree at most $D$. Put
+\begin{align}
+ W&=X_1\cdots X_L f(H_{\rm cube})=\sum_{J\subseteq[L]}w_JX_J,\\
+ E_f&=\max_{1\le k\le L}|f(k)|,\qquad A_f=\sum_J|w_J|.
+\end{align}
+The zero eigenspace of $H_{\rm cube}$ is the uniform vector, and $\|W-|+\rangle\langle+|^{\otimes L}\|=E_f$. As in the positive-operator amplification theorem of Ref.~\cite{BeigiTomamichel2026}, writing the block diagonal operator with blocks $\sqrt{M_z}$ gives
+\begin{equation}
+ p_{\rm acc}\le E_f+A_f\max_{d_H(z,z')\ge L-D}\|\sqrt{M_z}\sqrt{M_{z'}}\|.
+ \label{eq:amplification}
+\end{equation}
+For $14\sqrt{2L}\le D\le L$, set $u=\lfloor D^2/(196L)\rfloor$, $J_* =\lceil\log_2(L/u)\rceil$, $a_j=2^ju$, and $d_j=\lceil3\sqrt{Lu}\,2^{-j/2}\rceil$. The product polynomial
+\begin{equation}
+ f(x)=\prod_{i=1}^{u}(1-x/i)\prod_{j=0}^{J_*-1}
+ \frac{T_{d_j}((L+a_j-2x)/(L-a_j))}{T_{d_j}((L+a_j)/(L-a_j))}
+ \label{eq:multiscale-poly}
+\end{equation}
+has degree at most $D$, and the Chebyshev estimates give $E_f\le e^{-D^2/(196L)}$ and $A_f\le e^D$. These bounds and the amplification step are the polynomial construction used in the proof; the near-antipodal norm-amplification method itself is from Ref.~\cite{BeigiTomamichel2026}.
+
+Take $D=\lfloor\delta L/8\rfloor$. For fixed $\delta>0$ and sufficiently large $L$, this satisfies the stated degree range. Using $q\le(2\eta-1-\delta)L$ in Eqs.~\eqref{eq:pair-overlap}--\eqref{eq:amplification}, the logarithm of the second term is at most
+\begin{equation}
+ D\left(1+\frac{\ln2}{2}\right)-\frac{\delta\ln2}{2}L
+ \le -c\delta L
+\end{equation}
+for an absolute constant $c>0$ (decreasing $c$ absorbs the floor). The first term is at most $\exp[-\delta^2L/50176]$ for sufficiently large $L$. This proves the exponential bound for $\eta>1/2$; if $\eta\le1/2$ the rate is zero and the claimed below-zero budget condition is vacuous. For a mixed input, apply the uniform estimate to each pure component in a Schmidt-number decomposition and average. At $\eta=1$, the complementary-basis overlap gives the finite-length estimate
+\begin{equation}
+ p_{\rm acc}\le\frac{1+\sqrt{K/2^L}}{2}
+\end{equation}
+for the two-sided zero-error test, which is strictly below one for $K<2^L$.
+
+For noisy acceptance, write each accepted report as a union of error patterns of weight at most $e$ on its reported set. Exponentially tilt the weight by $e^{-\theta |w|}$ and use the complementary Hamming-ball operator bound from Ref.~\cite{BeigiTomamichel2026}. On a pair of basis words at distance at least $L-D$, the two masks can overlap in no fewer than $(2\eta-1)L-D=hL-D$ coordinates. The tilt and tensorization on those coordinates yield the exponent
+\begin{equation}
+ h\sup_{\theta\ge0}\frac{2}{\ln2}\left[(1-2\eta e/h)\theta-\frac12\operatorname{arcosh}(\cosh^2\theta)\right]-q/L,
+\end{equation}
+which is positive when $q/L<R_{\rm low}(\eta,e)$. Optimizing the near-antipodal distance parameter $D$ as in the positive-operator amplification theorem gives an exponential bound. Conditional error monotonicity permits replacing any larger actual reporting set by its least allowed size for this upper-bound calculation. Since the masks are chosen independently by the two agents, this argument uses only the intersection lower bound and imposes no equality of masks.
+
+At $q=0$, positivity of $R_{\rm spec}$ is equivalent to $\eta e/h<e_*$. Solving for $e$ gives Eq.~\eqref{eq:emax}. The endpoint itself is a reliable boundary, not an exponential-security point. For $\eta\le1/2$, the two reporting sets can be disjoint asymptotically and no Bell pairs are needed for zero-error reports.
+
+\section{Average $E_F$ proof details}\label{app:ef-proof}
+Let $t<2\eta-1$, $D=\lfloor2^{tL}\rfloor$, and let $\alpha_L=C_t e^{-c_tL}$ be the strong-converse bound for Schmidt rank at most $D$. For a pure state $\ket\psi=\sum_i\sqrt{\lambda_i}\ket{i}\ket{i}$, let $w=\sum_{i>D}\lambda_i$. Since each tail coefficient is at most $1/(D+1)$,
+\begin{equation}
+ w\le\frac{-\sum_i\lambda_i\log_2\lambda_i}{\log_2(D+1)}.
+\end{equation}
+For any acceptance effect $0\preceq M\preceq I$, decompose $\ket\psi=\ket{\psi_{\le D}}+\ket{\psi_{>D}}$. The normalized head has acceptance at most $\alpha_L$ and the tail has squared norm $w$, whence
+\begin{equation}
+ \|\sqrt M\ket\psi\|\le\sqrt{\alpha_L}+\sqrt w.
+\end{equation}
+For an arbitrary $E_F$ decomposition, average the squared inequality and use concavity of the square root to obtain
+\begin{equation}
+ P_L^F(r,\eta)\le\min\!\left\{1,
+ \left(\sqrt{\alpha_L}+\sqrt{\frac{rL}{\log_2(D+1)}}\right)^2\right\}.
+\end{equation}
+Let $L\to\infty$, then $t\uparrow2\eta-1$.
+
+For the reverse inequality, choose $a_L=\lceil\eta L\rceil$ reporting positions per side and $m_L=(2a_L-L)_+$ shared Bell pairs, which yield perfect success. With a public classical flag of probability $p_L=\min\{1,rL/m_L\}$, use that entangled strategy on the flagged branch and a separable state on the other branch. The state has $E_F\le p_Lm_L\le rL$, and its success probability is at least $p_L$. Since $m_L/L\to2\eta-1$, this gives Eq.~\eqref{eq:ef-rate}.
+
+\section{Zero-entanglement simulation for row-uniform functions}\label{app:rowproof}
+Fix a standard strategy with product input $\ket{\alpha}_{A_0}\ket{\beta}_{B_0}$. To simulate it in the $f$-game, the left agent applies the same early operation as in standard BB84 and sends its input $x$ together with its prescribed message. For each $w\in\{0,1\}^L$, the right agent independently prepares the state on its outgoing and retained registers that its standard early operation would produce when the basis input is $w$. In its one simultaneous message it sends all outgoing registers and $y$. After receipt, both agents know $(x,y)$ and select the component indexed by $w=f(x,y)$. That component was prepared independently of the left operation, because the initial state is a product. Conditioned on the data string and selected basis, its joint law with the left output is exactly the standard strategy's law. Since $f(x,Y)$ is uniform for each $x$, averaging reproduces the standard value. This uses a message of dimension exponential in $L$, which is allowed in the present model.
+
+For the reverse comparison, sample $x$ in advance as shared classical randomness with the same law as $X$. This costs no Schmidt number. A standard-protocol right agent receives uniform $z$, samples $y$ from the conditional distribution of $Y$ given $f(x,Y)=z$, and simulates the right operation; the left agent uses the shared $x$. Row-uniformity makes this conditional sampling well defined for every $z$. The simulated challenge and inputs have exactly the distributed game's joint law, and the input state and its Schmidt number are unchanged. Averaging over $x,z$ proves $p_f^T(q)\le p_{\rm std}^T(q)$ for all $q$. Taking suprema, and using the first simulation at $q=0$, proves Proposition~\ref{prop:rowuniform}.
+
+\section{Four-cell proof and rigidity details}\label{app:fourproof}
+Replace the challenge by $L$ local Bell pairs with reference register $T$. Purify each early operation. For row $i$ and column $j$, write the resulting state as $\ket{\psi_{ij}}$; the left decoder has registers $A_iC_j$ and the right decoder has $B_iD_j$. If the left decoder is perfect, then after coherently recording its answer and tracing it out, the marginal on $T_iB_iD_j$ is diagonal in the basis $f(x_i,y_j)$. Tracing out $D_j$ makes the state on $T_iB_i$ independent of $j$. At every coordinate that varies along row $i$, that marginal is therefore diagonal in both the $Z$ and $X$ bases, so
+\begin{equation}
+ \rho_{T_i[V_i]B_i}=2^{-\ell_i}\one_{T_i[V_i]}\otimes\rho_{T_i[V_i^c]B_i}.
+ \label{eq:local-independent}
+\end{equation}
+The analogous statement holds for $T_iA_i$ by using the right decoder.
+
+Take two copies and form $\ket\psi=\ket{\psi_{00}}\ket{\psi_{11}}$ and $\ket\phi=\ket{\psi_{01}}\ket{\psi_{10}}$, with registers reordered so that the two wirings are compared in the same space. Contracting the common local isometries gives
+\begin{equation}
+ |\langle\psi|\phi\rangle|=\sum_k\lambda_k^2.
+\end{equation}
+Assume $s_0\ge s_1$. Let $J$ be the $s_0$ coordinates variable in row 0 but unchanged between columns $y_0,y_1$. Let $F_i$ be the $d_i$ changed basis coordinates on row $i$. Let $P$ be the left-decoder test in cell $(0,0)$ that checks only the reference bits in $J$. Let $Q$ be the product of right-decoder tests in cells $(0,1)$ and $(1,0)$, checking $J\cup F_0$ and $F_1$, respectively. The tests use disjoint decoder registers; their only common reference bits are $J$, tested in the same basis. Thus $P$ and $Q$ commute, and perfection gives $P\ket\psi=\ket\psi$, $Q\ket\phi=\ket\phi$. Positivity and Cauchy--Schwarz imply
+\begin{equation}
+ \left(\sum_k\lambda_k^2\right)^2
+ =|\langle\psi|PQ|\phi\rangle|^2
+ \le \langle\phi|P|\phi\rangle\,\langle\psi|Q|\psi\rangle.
+\end{equation}
+On the crossed wiring, the decoder in $P$ is independent of the reference data in $J$ by Eq.~\eqref{eq:local-independent}, hence $\langle\phi|P|\phi\rangle\le2^{-s_0}$. On the direct wiring, each basis-switched reference bit in $F_0\cup F_1$ is unbiased and independent of the right-side systems; the remaining $J$ test has success at most $2^{-s_0}$ by the same local-independence identity. Consequently $\langle\psi|Q|\psi\rangle\le2^{-d_0-d_1-s_0}$. Taking base-2 logarithms yields $2H_2(\lambda)\ge2s_0+d_0+d_1=\ell_0+\ell_1+s_0-s_1$. If $s_1>s_0$, interchange row labels. For a mixed input, decompose into pure states of Schmidt rank at most $K$; perfectness of a positive-probability average forces each component to be perfect on the finite set of cells used, and $H_2(\lambda)\le\log_2K$.
+
+At row-uniform full support, every coordinate varies and $\ell_i=L$. If $q\le L$, Eq.~\eqref{eq:four-cell} forces $d_0=d_1$ for every pair of columns. Thus each change of row induces an isometry of the Hamming cube. To see its form, translate the image of $0^L$ to $0^L$; the images of the $L$ unit vectors must be distinct unit vectors, hence a coordinate permutation. This proves the necessity in Corollary~\ref{cor:rigidity}. The converse uses the standard $L$-Bell-pair teleportation strategy after locally relabeling coordinates and applying the known bit flips.
+
+\section{Symplectic Pauli-tagging constructions}\label{app:pauli}
+We give the tag blocks for the matching Bell-pair attacks. The Pauli operators on $q$ qubits are labeled by $\Ftwo^{2q}$ with its nondegenerate symplectic form $[g,p]$; $[g,p]=1$ means anticommutation. In each block, $r$ is a binary coordinate vector and $z$ is the candidate basis bit:
+\begin{center}
+\begin{tabular}{c|c|c}
+task & right tag $p_i$ & left functional $\ell_{i,z}(r)$\\
+\hline
+$xy$ & $(y,1)$ & $xr_1+zr_2$\\
+$x\ip y$ on two bits & $(y_1,y_2,1)$ & $x_1r_1+x_2r_2+zr_3$\\
+$u\oplus xv$ & $(v,u,1)$ & $xr_1+r_2+zr_3$
+\end{tabular}
+\end{center}
+Choose $g_{i,z}$ such that $[g_{i,z},r]=\ell_{i,z}(r)$. The table gives $[g_{i,z},p_j]=\delta_{ij}(f_i+z)$, so the actual basis choice $z=f_i$ commutes with its tag while the other candidate anticommutes. More generally, the two candidate functionals differ by the basis check and their commutation with the tag records the local input relation.
+
+For $a$ slots of type $xy$ and $b$ slots of either of the other two types, the total number of tag coordinates is $2a+3b$. Set $q=a+\lceil3b/2\rceil$ and pack these coordinates into $\Ftwo^{2q}$; blocks occupy disjoint coordinate subspaces, with at most one unused coordinate. Let $\Gamma$ be the symplectic Gram matrix of all the chosen $g_{i,z}$ and let $J$ be the Gram matrix required for the left logical Pauli checks. The alternating matrix $J+\Gamma$ is itself the Gram matrix of a family in a symplectic space of dimension at most $2L$: quotient by its radical, choose a symplectic basis, and represent the images of the standard vectors. The left agent prepares $L$ local Bell pairs and appends these vectors to the labels $g_{i,z}$, changing their mutual commutation relations to the required ones without changing their commutators with any $p_j$.
+
+The simultaneous operations and decoders are as follows. The left agent measures, for every $i$ and both $z$, the commuting observables $P_z^{Q_i}\otimes G_{i,z}^{T,E}$, where $P_0=Z$, $P_1=X$, $G_{i,z}$ is the Pauli labeled by the augmented vector, $Q_i$ is the incoming BB84 qubit, and $E$ denotes the local Bell halves. The two factors anticommute together, so the product observables commute. It sends all outcomes and the other halves of the locally prepared Bell pairs. The right agent applies a Clifford that puts the span of the $p_i$ into symplectic normal form. If this span has $h$ hyperbolic pairs and $t$ radical directions, then $2h+t=L$; the agent sends the $h$ associated qubits, measures the $t$ isotropic coordinates in $Z$, and sends those outcomes. The count $q=a+\lceil3b/2\rceil$ is the packed tag-coordinate budget; the locally prepared Bell pairs are not shared input resource.
+
+After receipt, the right agent measures the actual $G_i=G_{i,f_i}$ on the retained Bell halves and obtains a sign $r_i$. The left agent measures the commuting correlation $(G_ip_i)^{T,E}\otimes p_i^F$ and obtains $t_i$. The Clifford normal form makes both measurements implementable using only the retained systems, received qubits, and the earlier $Z$ outcomes. Bell stabilizers give $\alpha_{i,f_i}r_i=\beta_i$ and $t_ir_i=1$, where $\alpha_{i,z}$ is the first-round outcome and $\beta_i=(-1)^{b_i}$ is the data sign. Therefore the left output sign $\alpha_{i,f_i}t_i$ and the right output sign $\alpha_{i,f_i}r_i$ both equal $\beta_i$. All first-round messages are produced before either agent receives the other message, so this is a valid simultaneous one-round strategy.
+
+For a general $n$-bit inner-product slot, use $p_i=(y_{i,1},\ldots,y_{i,n},1)$ and $\ell_{i,z}(r)=\sum_{k=1}^n x_{i,k}r_k+zr_{n+1}$. With a right salt $s_i$, use $p_i=(y_{i,1},\ldots,y_{i,n},s_i,1)$ and $\ell_{i,z}(r)=\sum_{k=1}^n x_{i,k}r_k+s_i r_{n+1}+zr_{n+2}$. Their symplectic pairing is respectively $x_i\cdot y_i+z$ and $x_i\cdot y_i+s_i+z$, as required. Across $L$ slots these tag lengths are $(n+1)L$ and $(n+2)L$; packing into $2q$ coordinates yields $q=\lceil(n+1)L/2\rceil$ and $q=\lceil(n+2)L/2\rceil$. The same construction gives Eq.~\eqref{eq:mixed-cost} for mixed slots.
+
+\section{Weighted Hilbert--Schmidt lower bound for inner product}\label{app:hs}
+Fix a pure input component of Schmidt rank $K$, write its Schmidt state as $\sum_i\sqrt{\lambda_i}|i,i\rangle$, and let $\rho=\mathrm{diag}(\lambda_i)$ on its support. Put $d=2^L$. After source replacement, let $\mathcal L_x$ be the left channel to its transmitted system and $\mathcal R_y$ the right channel to its retained system. Define
+\begin{equation}
+ \omega_x=\mathcal L_x(I/d\otimes\rho),\qquad \nu_y=\mathcal R_y(\rho).
+\end{equation}
+For a coordinate set $J$ and candidate word $w$, let $P_w^J$ be the tensor Pauli that is $Z$ or $X$ on the coordinates of $J$ according to $w$ and identity elsewhere. On $\operatorname{HS}(\mathbb C^K)$ define
+\begin{align}
+ U_{x,w}(M)&=\omega_x^{-1/4}\mathcal L_x\!\left(P_w^J/d\otimes\rho^{1/4}M\rho^{1/4}\right)\omega_x^{-1/4},\\
+ V_y(M)&=\nu_y^{-1/4}\mathcal R_y\!\left(\rho^{1/4}M\rho^{1/4}\right)\nu_y^{-1/4}.
+\end{align}
+Inverse powers are restricted to the corresponding supports. These are Hilbert--Schmidt contractions. Indeed, for a channel $\mathcal E$, input state $\tau$, and output $\zeta=\mathcal E(\tau)$, consider
+\begin{equation}
+ T_s(M)=\zeta^{-s/2}\mathcal E(\tau^{s/2}M\tau^{s/2})\zeta^{-s/2},\quad 0\le\Re s\le1.
+\end{equation}
+On the left boundary this map is trace-norm contractive, and on the right boundary it is operator-norm contractive because $T_1$ is unital completely positive on the support. Schatten interpolation gives $\|T_{1/2}\|_{2\to2}\le1$. The Pauli insertion before $\mathcal L_x$ is a Hilbert--Schmidt isometry, proving the assertion for $U$; the same argument proves it for $V$.
+
+Let $A_{x,w}=U_{x,w}^*U_{x,w}$ and $B_y=\overline{V_y^*V_y}$ in the matrix-unit basis. These are positive contractions on a space of dimension $K^2$. For the signed reference difference $\Delta'_{x,w,y}$, direct expansion in matrix units gives
+\begin{align}
+ &(\omega_x\otimes\nu_y)^{-1/4}\Delta'_{x,w,y}(\omega_x\otimes\nu_y)^{-1/4}\\
+ &\hspace{8mm}=\sum_{ij}U_{x,w}(E_{ij})\otimes V_y(E_{ij}).
+\end{align}
+Schatten H\"older with exponents $(4,2,4)$ therefore yields
+\begin{align}
+ m_{x,w,y}&:=\Tr(A_{x,w}B_y)\ge\|\Delta'_{x,w,y}\|_1^2,\\
+ \Delta'=0&\Longleftrightarrow m=0\Longleftrightarrow A_{x,w}B_y=0.
+ \label{eq:HS-orthog}
+\end{align}
+For the true word $w=f(x,y)$, pointwise-perfect decoding gives $\|\Delta'\|_1=1$; for every wrong word it gives $\Delta'=0$. Set $A_x=\sum_w(-1)^{|w|}A_{x,w}$ and $S(x,y)=(-1)^{|f(x,y)|}$. Then
+\begin{align}
+ S(x,y)\Tr(A_xB_y)&=m_{x,f(x,y),y}\ge1,\\
+ \Tr(A_x^2B_y^2)&=\|A_xB_y\|_2^2\le m_{x,f(x,y),y}.
+ \label{eq:HS-correct}
+\end{align}
+
+We use the following weighted matrix inequality. For a sign matrix $S$ on independent uniform inputs, let $\sigma$ be the operator norm of its normalized matrix $2^{-N}(S(x,y))$, where $N=nL$. For Hermitian matrix families $C_x,D_y$ of dimension $D$,
+\begin{equation}
+ |\mathbb E S(x,y)\Tr(C_xD_y)|
+ \le\sigma\sqrt{D\,\mathbb E\Tr(C_x^2D_y^2)}.
+ \label{eq:weighted-walsh}
+\end{equation}
+To prove it, set $T=(\mathbb E_x C_x^2+\epsilon I)^{-1/2}$ and write $\Tr(C_xD_y)=\Tr((C_xT)(D_yT^{-1}))$. Apply the matrix spectral norm $\sigma$ to the scalar matrix of Hilbert--Schmidt inner products, then Cauchy--Schwarz to the two vector families. Their averaged squared norms are bounded by $D$ and $\mathbb E\Tr(C_x^2D_y^2)+o_\epsilon(1)$. Let $\epsilon\downarrow0$.
+
+Apply Eq.~\eqref{eq:weighted-walsh} with $C_x=A_x$, $D_y=B_y$, and $D=K^2$. The inner-product sign matrix has normalized spectral norm $2^{-N/2}$. Equations~\eqref{eq:HS-correct} imply $1\le\mathbb E m_{x,f,y}\le2^{-N}K^2$, giving the non-strict dimension bound. To make it strict, fix all salt variables to zero and remove the row $x=0$. The remaining $2^N-1$ rows of $S$ are mutually orthogonal and have zero mean, so their normalized spectral norm is $(2^N-1)^{-1/2}$. Let $v=\rho^{1/2}$, a unit vector in Hilbert--Schmidt space. The channel normalization gives $B_yv=v$. Since $x\ne0$, choose a coordinate with $x_j\ne0$ and a $y_j$ that makes that coordinate of $x_j\ip y_j$ disagree with any fixed candidate; Eq.~\eqref{eq:HS-orthog} then gives $A_{x,w}v=0$. Thus we may restrict to $v^\perp$, of dimension $K^2-1$.
+
+Replace $B_y$ in Eq.~\eqref{eq:weighted-walsh} by $B_y-\bar B$, where $\bar B=\mathbb E_yB_y$. The left side is unchanged because every retained row of $S$ has zero mean. The quadratic factor becomes
+\begin{equation}
+ \mathbb E\|A_x(B_y-\bar B)\|_2^2
+ =\mathbb E\|A_xB_y\|_2^2-\mathbb E_x\|A_x\bar B\|_2^2.
+\end{equation}
+The subtracted term is strictly positive: if it vanished, positivity would force every $B_y$ range into the range of $\bar B$ while every $A_x$ annihilated that range, contradicting $A_xB_y\ne0$ from the correct candidate in Eq.~\eqref{eq:HS-correct}. Consequently,
+\begin{equation}
+ 1\le\mathbb E m_{x,f,y}<\frac{K^2-1}{2^N-1},
+\end{equation}
+which rearranges to $K^2>2^N=2^{nL}$. A mixed input is handled by a Schmidt-number decomposition; pointwise perfectness of the mixture implies perfectness of each positive-weight component on the finite input support.
+
+For one independent right salt string $s\in\Ftwo^L$, write the basis as $g(x,y)\oplus s$ and denote the right effects by $B_{y,s}$. Each $B_{y,s}$ fixes the same unit vector $v=\rho^{1/2}$. For every candidate $w$, at least one of two distinct salt strings makes $w$ wrong, so Eq.~\eqref{eq:HS-orthog} implies $A_{x,w}v=0$. The preceding argument therefore still takes place on $v^\perp$, of dimension $D=K^2-1$.
+
+Order all salt strings once and for all. For each fixed $y$, define
+\begin{equation}
+ P_{y,<s}=\Pi_{\sum_{u<s}\operatorname{im}B_{y,u}},\qquad
+ C_{y,s}=B_{y,s}(I-P_{y,<s}).
+ \label{eq:salt-projection}
+\end{equation}
+The projections are nested in $s$. For $u<s$, $\operatorname{im}B_{y,u}\subseteq\operatorname{im}P_{y,<s}$ and $P_{y,<u}\preceq P_{y,<s}$, which gives $C_{y,s}C_{y,u}^\dagger=0$. If $w=g(x,y)\oplus s$, it is wrong for every earlier salt $u<s$; hence $A_{x,w}B_{y,u}=0$ and $P_{y,<s}A_{x,w}=0$. Therefore
+\begin{align}
+ \Tr(A_{x,w}C_{y,s})&=\Tr(A_{x,w}B_{y,s})=m_{x,y,s},\\
+ \|A_{x,w}C_{y,s}\|_2^2&\le\|A_{x,w}B_{y,s}\|_2^2\le m_{x,y,s}.
+ \label{eq:salt-correct}
+\end{align}
+The first equality uses the support orthogonality just noted; the inequalities use that $A_{x,w},B_{y,s}$ are positive contractions. Although $C_{y,s}$ need not be Hermitian, the matrix inequality~\eqref{eq:weighted-walsh} extends to this case: insert $T=(\mathbb E_x A_x^2+\epsilon I)^{-1/2}$ in $\Tr(A_xC_y)$ and apply Cauchy--Schwarz to the resulting Hilbert--Schmidt vector families.
+
+Now set
+\begin{equation}
+ A_x=\sum_w(-1)^{t\cdot w}A_{x,w},\qquad
+ C_y=\sum_s(-1)^{t\cdot s}C_{y,s},
+\end{equation}
+where $t=1^L$. The wrong-candidate orthogonality and $C_{y,s}C_{y,u}^\dagger=0$ eliminate all cross terms, giving
+\begin{align}
+ (-1)^{t\cdot g(x,y)}\Tr(A_xC_y)&=\sum_s m_{x,y,s},\\
+ \|A_xC_y\|_2^2&\le\sum_s m_{x,y,s}.
+\end{align}
+For the unsalted inner-product phase $(-1)^{t\cdot g(x,y)}$, the normalized sign matrix has squared norm $2^{-nL}$. Applying Eq.~\eqref{eq:weighted-walsh} on $v^\perp$ and averaging over the $2^L$ salt strings gives
+\begin{equation}
+ 2^L\le\mathbb E_{x,y}\sum_s m_{x,y,s}
+ \le 2^{-nL}(K^2-1),
+\end{equation}
+so $K^2>2^{(n+1)L}$. This argument uses exact zero overlap for every wrong candidate and does not give a positive-error strong converse.
+
+\bibliography{references}
+\end{document}
+
